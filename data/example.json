@@ -728,6 +728,10 @@
                 "href": "https://pages.github.com"
             },
             {
+                "text": "Follow the white rabbit",
+                "onclick": "static/dejavu.html"
+            },
+            {
                 "text": "I like this link",
                 "onclick": "alert('I knew it!')"
             }

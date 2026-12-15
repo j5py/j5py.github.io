@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Something changed</title>
+        <style>
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                background: #000;
+                overflow: hidden;
+            }
+
+            canvas {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="matrix"></canvas>
+
+        <script type="module">
+            const CONFIG = Object.freeze({
+                words: getWords(),
+                fontSize: 18,
+                speedTiers: [
+                    { name: 'lightning', share: 0.04, minMs: 6, maxMs: 12 },
+                    { name: 'fast', share: 0.16, minMs: 12, maxMs: 70 },
+                    { name: 'slow', share: 0.74, minMs: 70, maxMs: 260 },
+                    { name: 'verySlow', share: 0.06, minMs: 260, maxMs: 600 }
+                ],
+                density: 2,
+                maxStartDelayMs: 6000,
+                maxRestartDelayMs: 1500,
+                maxLagMs: 1000,
+                background: '#000',
+                trailColor: '#00ff41',
+                headColor: '#d9ffd9',
+                fadeColor: 'rgba(0, 0, 0, 0.05)',
+                fadeIntervalMs: 50
+            });
+
+            const randomBetween = (min, max) =>
+                min + Math.random() * (max - min);
+
+            const pick = (items) =>
+                items[Math.floor(Math.random() * items.length)];
+
+            const pickOther = (items, current) => {
+                const choice = pick(items);
+                return choice === current && items.length > 1 ?
+                        pickOther(items, current)
+                    :   choice;
+            };
+
+            const pickWeighted = (items) => {
+                let roll = Math.random();
+                return (
+                    items.find(({ share }) => (roll -= share) < 0) ??
+                    items.at(-1)
+                );
+            };
+
+            const drawInterval = () => {
+                const { minMs, maxMs } = pickWeighted(CONFIG.speedTiers);
+                return randomBetween(minMs, maxMs);
+            };
+
+            const drawGlyph = (ctx, { char, x, y }, color) => {
+                ctx.fillStyle = color;
+                ctx.fillText(char, x, y);
+            };
+
+            class Drop {
+                constructor(lane, now, maxDelayMs) {
+                    this.lane = lane;
+                    this.x = lane * CONFIG.fontSize;
+                    this.word = pick(CONFIG.words);
+                    this.letterIndex = 0;
+                    this.interval = drawInterval();
+                    this.nextStepAt = now + Math.random() * maxDelayMs;
+                    this.step = 0;
+                    this.previous = null;
+                }
+
+                nextLetter() {
+                    if (this.letterIndex === this.word.length) {
+                        this.word = pickOther(CONFIG.words, this.word);
+                        this.letterIndex = 0;
+                    }
+
+                    const { word, letterIndex } = this;
+                    this.letterIndex += 1;
+                    return word[word.length - 1 - letterIndex];
+                }
+
+                advance(ctx) {
+                    if (this.previous)
+                        drawGlyph(ctx, this.previous, CONFIG.trailColor);
+
+                    const glyph = {
+                        char: this.nextLetter(),
+                        x: this.x,
+                        y: this.step * CONFIG.fontSize
+                    };
+
+                    drawGlyph(ctx, glyph, CONFIG.headColor);
+                    this.previous = glyph;
+                    this.step += 1;
+                    this.nextStepAt += this.interval;
+
+                    return glyph.y <= ctx.canvas.height;
+                }
+            }
+
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            let drops = [];
+            let lastFadeAt = 0;
+
+            const createDrop = (lane, now, maxDelayMs) =>
+                new Drop(lane, now, maxDelayMs);
+
+            const reset = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                ctx.font = `${CONFIG.fontSize}px monospace`;
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = CONFIG.background;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const now = performance.now();
+                const lanes = Math.floor(canvas.width / CONFIG.fontSize);
+                drops = Array.from(
+                    { length: lanes * CONFIG.density },
+                    (_, index) =>
+                        createDrop(index % lanes, now, CONFIG.maxStartDelayMs)
+                );
+            };
+
+            const fade = (now) => {
+                if (now - lastFadeAt < CONFIG.fadeIntervalMs) return;
+                ctx.fillStyle = CONFIG.fadeColor;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                lastFadeAt = now;
+            };
+
+            const updateDrop = (drop, now) => {
+                if (now - drop.nextStepAt > CONFIG.maxLagMs)
+                    drop.nextStepAt = now;
+
+                while (now >= drop.nextStepAt) {
+                    if (!drop.advance(ctx))
+                        return createDrop(
+                            drop.lane,
+                            now,
+                            CONFIG.maxRestartDelayMs
+                        );
+                }
+
+                return drop;
+            };
+
+            const frame = (now) => {
+                fade(now);
+                drops = drops.map((drop) => updateDrop(drop, now));
+                requestAnimationFrame(frame);
+            };
+
+            window.addEventListener('resize', reset);
+            reset();
+            requestAnimationFrame(frame);
+
+            function getWords() {
+                return [
+                    'Iterators',
+                    'प्रकृति',
+                    'Aircrack',
+                    '<3',
+                    'User Stories',
+                    'Worker Nodes',
+                    'Docker',
+                    'נפטון',
+                    'Prettier',
+                    'Rollouts',
+                    'John the Ripper',
+                    'Conformité',
+                    'Indexes',
+                    'Ant Design',
+                    'Kernel',
+                    'ቶኪዮ',
+                    'BeautifulSoup',
+                    'Namespaces',
+                    'Большое Магелланово Облако',
+                    'ተስፋ',
+                    'การปล่อยวาง',
+                    '$PATH',
+                    '0x1F',
+                    'კონგოს აუზი',
+                    '+=',
+                    '&',
+                    'CORS',
+                    'Ενσυναίσθηση',
+                    'State',
+                    'Wordlists',
+                    '0b0',
+                    '暗物质',
+                    'Customer Solutions Engineer',
+                    'Car Picker',
+                    'სიკეთე',
+                    'Reels',
+                    'Apprentissage Autonome',
+                    'CVE',
+                    'Surf',
+                    'Enumeration',
+                    'Promises',
+                    '2017',
+                    '宁静',
+                    'Product Designer',
+                    '궁수자리 왜소 타원은하',
+                    'こぐま座矮小銀河',
+                    'ความกังวล',
+                    'Teacher Assistant',
+                    'अधीरता',
+                    'HTTP',
+                    'Meterpreter',
+                    'chmod 755',
+                    'Nutrition végétale',
+                    'IPv4',
+                    'Cache Buster',
+                    'GitHub Flow',
+                    'AMI',
+                    'Apache HTTP Server',
+                    'Nessus',
+                    '502',
+                    'Components',
+                    'ความอ่อนโยน',
+                    'Express Router',
+                    'Anticipation',
+                    '금성',
+                    '10000000',
+                    '[]',
+                    '0b1101',
+                    'Persona',
+                    'Asynchronous',
+                    'Symbol',
+                    'ESLint',
+                    'GET',
+                    'Path Traversal',
+                    'OOP',
+                    'this',
+                    'const',
+                    '정신',
+                    'Bash',
+                    '智慧',
+                    'IPS',
+                    'Metasploit',
+                    '진정성',
+                    'Tracking',
+                    'CRO',
+                    'Télétravail',
+                    'NASA',
+                    '화로자리 왜소은하',
+                    'Express Session',
+                    'Ports',
+                    '~',
+                    'ZenHub',
+                    'SSRF',
+                    'Kubernetes',
+                    'Telnet',
+                    '균형',
+                    'Cybersécurité',
+                    'TCP',
+                    'Instagram',
+                    'SSH',
+                    'ES6',
+                    'Axios',
+                    'Social Engineering',
+                    '용기',
+                    'Μεγάλος Κοραλλιογενής Ύφαλος',
+                    '2024',
+                    'Class Inheritance',
+                    'let',
+                    'EBS',
+                    'Self-Descriptive Code',
+                    'Schema Anti-Patterns',
+                    'Privilege Escalation',
+                    'Aggregation',
+                    '怨恨',
+                    'شغف',
+                    '≈',
+                    'Python',
+                    'DNS',
+                    '物質・反物質の非対称性',
+                    '2022',
+                    '∑',
+                    'संरेखण',
+                    'Station F',
+                    'ACID Transactions',
+                    'RDP',
+                    'MAC',
+                    'Curl',
+                    'ดาวพุธ',
+                    'List Comprehension',
+                    'AJAX',
+                    'Développeur Full-Stack',
+                    '^_^',
+                    'Осознанность',
+                    'Hydra',
+                    'Nmap',
+                    'IBM Cloud',
+                    'IIFE',
+                    'Redis',
+                    'Wayback Machine',
+                    'Cookie Tampering',
+                    'Информационный парадокс чёрной дыры',
+                    'SQLite3',
+                    '0.1 + 0.2',
+                    'Intruder',
+                    'Google Ads',
+                    '11111111',
+                    'Voyager 1',
+                    'Accessibility',
+                    'PowerShell',
+                    'Communication Écrite',
+                    'Vente',
+                    'ガラパゴス諸島',
+                    'Markdown',
+                    '新德里',
+                    '404',
+                    'Subdomains',
+                    ':P',
+                    'require',
+                    'HSTS',
+                    'Msfvenom',
+                    'Orchestration',
+                    '후회',
+                    'Pensée Critique',
+                    'localhost:3000',
+                    'Customer Success Manager',
+                    '感謝',
+                    '超越',
+                    'הקלה',
+                    '0xFF',
+                    'पृथ्वी',
+                    'Jasmine',
+                    'msfconsole',
+                    'ዑደት',
+                    'Generators',
+                    'Reverse Shell',
+                    'TanStack React Query',
+                    '2018',
+                    '() => {}',
+                    'ExternalName',
+                    'ความรู้สึกผิด',
+                    'Merge Conflict',
+                    'Pensée Latérale',
+                    ':-/',
+                    '>>>',
+                    'Repeater',
+                    'معنى',
+                    '息',
+                    'Single-Threaded',
+                    'DHCP',
+                    'Hooks',
+                    'Command Prompt',
+                    'مجرة الكلب الأكبر القزمة',
+                    'Renault',
+                    '怀旧',
+                    "Test d'Intrusion",
+                    'Burp Suite',
+                    'yield',
+                    'Sécurité',
+                    'שחרור',
+                    '행복',
+                    ':-D',
+                    'Props',
+                    'Virtualization',
+                    'IPv6',
+                    'Ω',
+                    'Cluster',
+                    'Pipeline',
+                    'Լույս',
+                    'Skate',
+                    'स्नेह',
+                    'wget',
+                    'Decoder',
+                    'async',
+                    'CTA',
+                    'Router',
+                    'სისავსე',
+                    'تأمل',
+                    'OWASP',
+                    '★',
+                    'Adobe Target',
+                    'ความรังเกียจ',
+                    'Post-Exploitation',
+                    'Αλήθεια',
+                    'VPA',
+                    'RCE',
+                    'typeof',
+                    'Յուպիտեր',
+                    'Empathie',
+                    '瞑想',
+                    'Whisper',
+                    'אחדות',
+                    'DELETE',
+                    'Control Plane',
+                    'Résolution de Problèmes',
+                    'HPA',
+                    'DevTools',
+                    'XML',
+                    'Raisonnement Analytique',
+                    '孙德尔本斯',
+                    'self',
+                    'CIDR',
+                    'Internationalisation',
+                    'Git Bash',
+                    'π',
+                    'Безмятежность',
+                    'ClusterIP',
+                    'Cron Jobs',
+                    'GNU/Linux',
+                    'HTML',
+                    'Tekton',
+                    'Pods',
+                    'sudo',
+                    'AWS',
+                    '1999',
+                    'SQLi',
+                    'Auto-Management',
+                    'Employé Polyvalent',
+                    '#!/bin/bash',
+                    'Spoofing',
+                    '2014',
+                    'Cartographie Mentale',
+                    'Unit Tests',
+                    'API Server',
+                    'await',
+                    'Դաքա',
+                    'OSI',
+                    '気まずさ',
+                    'Media Queries',
+                    'CNIL',
+                    '?.',
+                    'Humilité',
+                    'Microservices',
+                    'Conscience',
+                    'Scopes',
+                    '0x7F',
+                    'Scanning',
+                    'Postman',
+                    'Anglais courant',
+                    "Résumé d'Information",
+                    '和谐',
+                    'Custom Properties',
+                    'Flexbox',
+                    '^',
+                    'DaemonSet',
+                    'ARP',
+                    'Regular Expressions',
+                    'Квантовая гравитация',
+                    'DDoS',
+                    'TLS',
+                    'לב',
+                    '无限',
+                    'Bootstrap',
+                    '喜悦',
+                    'A/B Testing',
+                    '403',
+                    'ISS',
+                    'גלקסיית אנדרומדה',
+                    'VPN',
+                    'NodePort',
+                    'localhost',
+                    'CMP',
+                    '===',
+                    'JavaScript',
+                    'Array.prototype.map',
+                    'חיבור',
+                    'IAM',
+                    'Runtime',
+                    'SPA',
+                    'PUT',
+                    '&&',
+                    'StatefulSet',
+                    'DoS',
+                    'Documentation Technique',
+                    'Collecte de Données',
+                    'Psychologie',
+                    'root',
+                    'Lambda',
+                    'Карликовая галактика в Скульпторе',
+                    'तिरस्कार',
+                    'Modules',
+                    'Cloud Computing',
+                    'حنان',
+                    'Google Workspace',
+                    'Route53',
+                    'Apprentissage permanent',
+                    '好奇心',
+                    'EC2',
+                    'Pensée Globale',
+                    'Tracking & Analytics Manager',
+                    'Tracking & Analytics Freelance',
+                    'Authentication Bypass',
+                    'Kubelet',
+                    'POP3',
+                    'UX',
+                    '페르미 역설',
+                    'カイロ',
+                    'Exploit-DB',
+                    'אכזבה',
+                    'Ευφορία',
+                    'Google Analytics',
+                    'S3',
+                    'תשוקה',
+                    'ჯაკარტა',
+                    'GitHub Pages',
+                    'Fondateur',
+                    'IDS',
+                    '127.0.0.1',
+                    'Exploitation',
+                    'आनंद',
+                    'Wireshark',
+                    'Google Tag Manager',
+                    'Ревность',
+                    'XSS',
+                    'โซล',
+                    'Query String',
+                    'Symfony',
+                    'Μικρό Νέφος του Μαγγελάνου',
+                    'JSDoc',
+                    '退屈',
+                    'French Tech Grand Paris',
+                    'Science-fiction',
+                    '0x10FFFF',
+                    'Google Dorking',
+                    'Multiple Inheritance',
+                    'Auto-Motivation',
+                    'ความชัดเจน',
+                    'Tag Management System',
+                    'Decorator',
+                    'ป่าแอมะซอน',
+                    'CLI',
+                    'การยอมรับ',
+                    '외로움',
+                    'Innovation',
+                    'Développement Web',
+                    'Synthèse',
+                    'DevOps',
+                    'Running',
+                    '2016',
+                    'ፍቅር',
+                    'Phishing',
+                    '=>',
+                    '64 rooms',
+                    '현존',
+                    '@',
+                    'Уязвимость',
+                    '#',
+                    'Conversion Rate Optimization',
+                    'Projection',
+                    'VM',
+                    'Fetch API',
+                    'sylvain_io',
+                    'Curiosité',
+                    'IDOR',
+                    'Socat',
+                    'Заземление',
+                    '00101010',
+                    'I/O',
+                    'Support Technique',
+                    '2026',
+                    'Français natif',
+                    'Φόβος',
+                    'Sequelize',
+                    'i18next',
+                    'U+00E9',
+                    'Восхищение',
+                    'बोर्नियो',
+                    'वर्तमान क्षण',
+                    'WebSocket',
+                    '**',
+                    'Top 9 %',
+                    'Automation',
+                    'Non-Blocking',
+                    'Netcat',
+                    'Node.js',
+                    'Kali Linux',
+                    'رضا',
+                    'Συνείδηση',
+                    'Bootcamp',
+                    'VLAN',
+                    'SSL',
+                    'Milky Way',
+                    '...',
+                    'Windows',
+                    'Zsh',
+                    'CI/CD',
+                    'OSINT',
+                    'Python HTTP Server',
+                    'Persévérance',
+                    '驚き',
+                    'SaaS',
+                    '%',
+                    'Autoscaling',
+                    'Θυμός',
+                    'Vim',
+                    'زحل',
+                    'Firewall',
+                    'localStorage',
+                    'Isolation',
+                    'FTP',
+                    '0xDEADBEEF',
+                    'ტრანსფორმაცია',
+                    '세렝게티',
+                    '§',
+                    'خجل',
+                    'None',
+                    '2019',
+                    '≠',
+                    'GitHub Issues',
+                    'cookies',
+                    'Facebook',
+                    'NSE',
+                    '¶',
+                    'مانيلا',
+                    'Express',
+                    'MITM',
+                    'Persuasion',
+                    'Third-Party Analytics',
+                    'Test-Driven Development',
+                    'REST API',
+                    'def __init__(self):',
+                    '설렘',
+                    'XHR',
+                    'Escalade',
+                    'כוונה',
+                    'Penetration Tester',
+                    'Pédagogie',
+                    'TrustCommander',
+                    'حزن',
+                    'UDP',
+                    'Pale Blue Dot',
+                    'kubectl',
+                    'Web Shell',
+                    'return',
+                    'Penetration Testing',
+                    'Հավերժություն',
+                    'HTTPS',
+                    'Load Balancing',
+                    'Վերածնունդ',
+                    'ELB',
+                    'Ουσία',
+                    'Pensée Systémique',
+                    '2023',
+                    'Parachute',
+                    '||',
+                    'ReplicaSet',
+                    'NAT',
+                    '2>&1',
+                    'NoSQL',
+                    'समय की प्रकृति',
+                    'RGPD',
+                    'Αποστασιοποίηση',
+                    '∞',
+                    ':)',
+                    'TypeScript',
+                    'Serveur',
+                    'SMTP',
+                    'ደስታ',
+                    'JSON Web Tokens',
+                    'Autodidacte',
+                    'NaN',
+                    'Responsive Design',
+                    'Reconnaissance',
+                    'Agile',
+                    'תסכול',
+                    'אנרגיה אפלה',
+                    'PHP',
+                    'Wappalyzer',
+                    'Self-Healing',
+                    '내면의 평화',
+                    '2015',
+                    'Intuition',
+                    'CSRF',
+                    'Engagement',
+                    'PY4E',
+                    'Меланхолия',
+                    'さんかく座銀河',
+                    'Switch',
+                    'MySQL',
+                    'RUNME.py',
+                    'Shell Scripting',
+                    '/dev/null',
+                    'Atlas',
+                    'Créativité',
+                    'مدغشقر',
+                    'ኦካቫንጎ ዴልታ',
+                    'Dispensation de Formation',
+                    'OpenShift',
+                    'Network Bridge',
+                    'Վիշտ',
+                    'Cursors',
+                    'კმაყოფილება',
+                    'GitHub Copilot',
+                    'iframe',
+                    'Sqlmap',
+                    'Self-taught',
+                    'SGID',
+                    '明晰',
+                    'Ενθουσιασμός',
+                    'Three-Way Handshake',
+                    '2021',
+                    'Wireframe',
+                    'Rollbacks',
+                    'Event-Driven',
+                    'सरलता',
+                    'CSS',
+                    'Certificats',
+                    'VirtualBox',
+                    'Imagestreams',
+                    '2025',
+                    'Analyse des Besoins',
+                    '觉醒',
+                    'Прощение',
+                    'BGP',
+                    'dnsrecon',
+                    'NaN !== NaN',
+                    '??=',
+                    '惊叹',
+                    'POST',
+                    'Annotations',
+                    'FoxyProxy',
+                    'Middleware',
+                    'import',
+                    'SMB',
+                    'ffuf',
+                    'CRUD',
+                    'xD',
+                    '静寂',
+                    '0b1010',
+                    'Vision',
+                    '<<',
+                    '恥',
+                    'S3 Buckets',
+                    'WebView',
+                    'IoT',
+                    'Συμπόνια',
+                    'Endpoints',
+                    'Ουρανός',
+                    'lambda',
+                    'Dockerfile',
+                    'MRO',
+                    'React',
+                    'Snowboard',
+                    '0x00',
+                    'ความหงุดหงิด',
+                    'TagCommander',
+                    'Brute Force',
+                    ';)',
+                    'Ubuntu',
+                    'User Journey',
+                    'OSPF',
+                    'صبر',
+                    'Веселье',
+                    'Technical Support Engineer',
+                    'Bind Shell',
+                    '01101010',
+                    'Infinity',
+                    'undefined',
+                    'Ενδοσκόπηση',
+                    'null',
+                    '!==',
+                    'SUID',
+                    'أصل الحياة',
+                    'TikTok',
+                    'TCP/IP',
+                    'npm',
+                    'NestJS',
+                    'Full Stack Developer',
+                    'Гордость',
+                    'Cloud-native',
+                    'Google Optimize',
+                    '→',
+                    'Ενέργεια',
+                    '√',
+                    'JSX',
+                    '0b11001010',
+                    'Tracking Specialist',
+                    '2020',
+                    'Documentaires',
+                    'მარსი',
+                    'hashcat',
+                    'Kanban',
+                    '자유',
+                    '羡慕',
+                    'Docker Image',
+                    'विश्वास',
+                    '0xCAFEBABE',
+                    '天龙座矮星系',
+                    'კოსმოსი',
+                    '{}',
+                    'ICMP',
+                    'Gobuster',
+                    'სამყაროს წარმოშობა',
+                    'IMAP',
+                    'JSON',
+                    'Shodan',
+                    'File Inclusion',
+                    'Պանտանալ',
+                    '??',
+                    'o_O',
+                    'LLM'
+                ];
+            }
+        </script>
+    </body>
+</html>
