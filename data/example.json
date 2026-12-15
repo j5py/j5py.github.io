@@ -728,16 +728,16 @@
     "footer": {
         "links": [
             {
-                "text": "Hosted on GitHub Pages",
-                "href": "https://pages.github.com"
-            },
-            {
-                "text": "Follow the white rabbit",
-                "href": "static/dejavu.html"
+                "text": "Hosted on GitHub",
+                "href": "https://docs.github.com/en/pages"
             },
             {
                 "text": "I like this link",
                 "onclick": "alert('I knew it!')"
+            },
+            {
+                "text": "Follow the white rabbit",
+                "href": "static/dejavu.html"
             }
         ],
         "icons": [
