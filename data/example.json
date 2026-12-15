@@ -555,8 +555,25 @@
             "pageTitle": "Resources",
             "cards": [
                 {
+                    "cardHeader": "By j5py",
+                    "links": [
+                        {
+                            "text": "Technical notes",
+                            "href": "https://github.com/j5py/notes/tree/main/see"
+                        }
+                    ]
+                },
+                {
                     "cardHeader": "AI and LLMs",
                     "links": [
+                        {
+                            "text": "Claude",
+                            "href": "https://claude.ai/"
+                        },
+                        {
+                            "text": "Anthropic Academy",
+                            "href": "https://www.anthropic.com/learn"
+                        },
                         {
                             "text": "Duck.ai",
                             "href": "https://duck.ai/"
@@ -661,15 +678,6 @@
                             "href": "https://www.browserstack.com/"
                         }
                     ]
-                },
-                {
-                    "cardHeader": "Security",
-                    "links": [
-                        {
-                            "text": "list",
-                            "href": "https://github.com/j5py/list/blob/main/README.md"
-                        }
-                    ]
                 }
             ]
         },
@@ -719,10 +727,6 @@
     ],
     "footer": {
         "links": [
-            {
-                "text": "Technical notes",
-                "href": "https://github.com/j5py/notes/tree/main/see"
-            },
             {
                 "text": "Hosted on GitHub Pages",
                 "href": "https://pages.github.com"
