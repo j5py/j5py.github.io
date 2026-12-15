@@ -729,7 +729,7 @@
             },
             {
                 "text": "Follow the white rabbit",
-                "onclick": "static/dejavu.html"
+                "href": "static/dejavu.html"
             },
             {
                 "text": "I like this link",
