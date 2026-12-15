@@ -113,7 +113,7 @@
                         },
                         {
                             "text": "Copilot Cheat Sheet",
-                            "href": "https://code.visualstudio.com/docs/copilot/reference/copilot-vscode-features"
+                            "href": "https://code.visualstudio.com/docs/agents/reference/ai-features-cheat-sheet"
                         },
                         {
                             "text": "Visual Studio Code",
@@ -253,7 +253,7 @@
                         },
                         {
                             "text": "Firefox DevTools",
-                            "href": "https://firefox-source-docs.mozilla.org/devtools-user/index.html"
+                            "href": "https://source.firefox.dev/docs/devtools-user/index.html"
                         },
                         {
                             "text": "Safari Web Inspector",
@@ -291,8 +291,8 @@
                             "href": "https://react.dev/"
                         },
                         {
-                            "text": "Create React App",
-                            "href": "https://create-react-app.dev/"
+                            "text": "Vite",
+                            "href": "https://vite.dev/"
                         },
                         {
                             "text": "React Router",
@@ -309,7 +309,7 @@
                         },
                         {
                             "text": "React testing library",
-                            "href": "https://testing-library.com/docs/react-testing-library"
+                            "href": "https://testing-library.com/docs/react-testing-library/intro/"
                         },
                         {
                             "text": "Jest",
@@ -317,7 +317,7 @@
                         },
                         {
                             "text": "Redux",
-                            "href": "https://react-redux.js.org/"
+                            "href": "https://redux.js.org/react-redux/"
                         }
                     ]
                 },
@@ -348,6 +348,10 @@
                         {
                             "text": "React Native",
                             "href": "https://reactnative.dev/"
+                        },
+                        {
+                            "text": "Expo",
+                            "href": "https://expo.dev/"
                         },
                         {
                             "text": "React & Capacitor",
@@ -385,7 +389,7 @@
                         },
                         {
                             "text": "nvm-windows",
-                            "href": "https://github.com/coreybutler/nvm-windows"
+                            "href": "https://github.com/nvm-windows/nvm"
                         },
                         {
                             "text": "Node.js",
@@ -555,7 +559,7 @@
                     "links": [
                         {
                             "text": "Duck.ai",
-                            "href": "https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat&duckai=1"
+                            "href": "https://duck.ai/"
                         }
                     ]
                 },
@@ -681,7 +685,7 @@
                         },
                         {
                             "text": "Vagrant",
-                            "href": "https://www.vagrantup.com/"
+                            "href": "https://developer.hashicorp.com/vagrant"
                         },
                         {
                             "text": "Podman",
@@ -705,12 +709,8 @@
                             "href": "https://docs.docker.com/engine/swarm/"
                         },
                         {
-                            "text": "Marathon",
-                            "href": "https://mesosphere.github.io/marathon/"
-                        },
-                        {
                             "text": "Nomad",
-                            "href": "https://www.nomadproject.io/"
+                            "href": "https://developer.hashicorp.com/nomad"
                         }
                     ]
                 }
