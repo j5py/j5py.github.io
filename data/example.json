@@ -9,7 +9,7 @@
                     "links": [
                         {
                             "text": "CNRTL",
-                            "href": "https://www.cnrtl.fr/definition/"
+                            "href": "https://www.cnrtl.fr/"
                         },
                         {
                             "text": "vatefaireconjuguer",
@@ -146,24 +146,16 @@
                     "cardHeader": "VSC Additions",
                     "links": [
                         {
-                            "text": "GitLens",
-                            "href": "https://marketplace.visualstudio.com/items/?itemName=eamodio.gitlens"
-                        },
-                        {
-                            "text": "Import Cost",
-                            "href": "https://marketplace.visualstudio.com/items?itemName=wix.vscode-import-cost"
+                            "text": "GitHub Actions",
+                            "href": "https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions"
                         },
                         {
                             "text": "GitHub Copilot",
                             "href": "https://marketplace.visualstudio.com/items/?itemName=GitHub.copilot"
                         },
                         {
-                            "text": "GitHub Actions",
-                            "href": "https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions"
-                        },
-                        {
-                            "text": "Live Share",
-                            "href": "https://marketplace.visualstudio.com/items?itemName=MS-vsliveshare.vsliveshare"
+                            "text": "Claude Code",
+                            "href": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code"
                         }
                     ]
                 },
@@ -573,6 +565,10 @@
                         {
                             "text": "Anthropic Academy",
                             "href": "https://www.anthropic.com/learn"
+                        },
+                        {
+                            "text": "Claude Code Docs",
+                            "href": "https://code.claude.com/docs/en/overview"
                         },
                         {
                             "text": "Duck.ai",
